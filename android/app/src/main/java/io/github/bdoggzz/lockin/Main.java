@@ -57,6 +57,10 @@ public class Main extends Activity {
       case "usage": open(Settings.ACTION_USAGE_ACCESS_SETTINGS, true); break;
       case "overlay": open(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, true); break;
       case "info": open(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, true); break; } }); }
+    /** opens another of these apps when it is installed, or its page when it is not */
+    @JavascriptInterface public void app(String name) { if (!name.matches("study|workout|yogadaily")) return; runOnUiThread(() -> { Intent i = getPackageManager().getLaunchIntentForPackage("io.github.bdoggzz." + name); String s = name.replace("yogadaily", "yoga"); try { startActivity(i != null ? i : new Intent(Intent.ACTION_VIEW, Uri.parse("https://bdoggzz.github.io/" + s + "-daily/"))); } catch (Exception ignored) { } }); }
+    @JavascriptInterface public boolean has(String name) { return name.matches("study|workout|yogadaily") && getPackageManager().getLaunchIntentForPackage("io.github.bdoggzz." + name) != null; }
+    @JavascriptInterface public void share(String t) { runOnUiThread(() -> { try { startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, t), "Save it somewhere safe")); } catch (Exception ignored) { } }); }
     @JavascriptInterface public String apps() { JSONArray a = new JSONArray(); PackageManager m = getPackageManager(); TreeMap<String, String> t = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
       for (ResolveInfo r : m.queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)) { String p = r.activityInfo.packageName; if (!p.equals(getPackageName())) t.put(r.loadLabel(m) + "\n" + p, p); }
       for (Map.Entry<String, String> e : t.entrySet()) a.put(new JSONArray().put(e.getValue()).put(e.getKey().split("\n")[0])); return a.toString(); }

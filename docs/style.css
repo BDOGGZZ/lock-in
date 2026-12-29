@@ -47,3 +47,5 @@ dialog{border:0;padding:0;width:100%;max-width:600px;max-height:90dvh;margin:aut
 .apps input{width:28px;height:28px;accent-color:var(--c);flex:none}.stick{position:sticky;bottom:0;background:var(--card);padding:10px 0}
 #toast{position:fixed;z-index:20;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--fg);color:var(--bg);font-weight:650;padding:12px 18px;border-radius:10px;opacity:0;pointer-events:none;transition:.2s;width:max-content;max-width:calc(100vw - 32px)}#toast.on{opacity:1;transform:translate(-50%,0)}
 @media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important}}
+.nm{display:grid;gap:6px;font-weight:650}.nm input,textarea{width:100%;min-height:54px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:inherit;padding:10px 14px;font:500 17px Body,sans-serif}.seg button{flex:1;min-height:46px;border-radius:8px;font-weight:650;font-size:15px;text-align:center;line-height:1.1;padding:4px}.seg [aria-pressed=true]{background:var(--c);color:#fff}.lks{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:8px}
+.card h2+.perms{margin-top:12px}

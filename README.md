@@ -13,6 +13,8 @@ A free daily plan for high schoolers: up at 6 a.m., phone locked when it counts,
 * **After school:** at least 30 minutes outdoors or active, then a homework hour with the phone locked.
 * **Before bed:** set the alarm, phone locked for the last hour, read 5 pages, write down one thing that interested you.
 
+The alarm turns itself up if the volume is low and still rings after an overnight restart. You can add your own steps, save a backup, and open Workout Daily or Study Daily from the matching step.
+
 ## How it is made
 
 `docs/` is the whole interface in plain HTML, CSS and JavaScript. It is the website, and the Android app carries the same files inside it. `android/` adds the alarm (`AlarmService`), the phone lock (`LockService`) and the schedule (`Plan`). The app asks for no internet permission.

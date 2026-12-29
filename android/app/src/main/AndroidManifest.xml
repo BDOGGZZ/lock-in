@@ -12,6 +12,7 @@
   <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>
   <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions"/>
   <queries>
+    <package android:name="io.github.bdoggzz.study"/><package android:name="io.github.bdoggzz.workout"/><package android:name="io.github.bdoggzz.yogadaily"/>
     <intent><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent>
     <intent><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.HOME"/></intent>
     <intent><action android:name="android.intent.action.TTS_SERVICE"/></intent>
@@ -20,15 +21,16 @@
     <activity android:name=".Main" android:exported="true" android:launchMode="singleTask" android:configChanges="orientation|screenSize|keyboardHidden|screenLayout|smallestScreenSize" android:windowSoftInputMode="adjustResize">
       <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
     </activity>
-    <activity android:name=".AlarmActivity" android:exported="false" android:launchMode="singleInstance" android:showWhenLocked="true" android:turnScreenOn="true" android:excludeFromRecents="true" android:taskAffinity=""/>
-    <service android:name=".AlarmService" android:exported="false" android:foregroundServiceType="specialUse">
+    <activity android:name=".AlarmActivity" android:directBootAware="true" android:exported="false" android:launchMode="singleInstance" android:showWhenLocked="true" android:turnScreenOn="true" android:excludeFromRecents="true" android:taskAffinity=""/>
+    <service android:name=".AlarmService" android:directBootAware="true" android:exported="false" android:foregroundServiceType="specialUse">
       <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Rings the morning alarm the user set"/>
     </service>
     <service android:name=".LockService" android:exported="false" android:foregroundServiceType="specialUse">
       <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Covers distracting apps during the focus times the user set"/>
     </service>
-    <receiver android:name=".Rx" android:exported="true">
+    <receiver android:name=".Rx" android:directBootAware="true" android:exported="true">
       <intent-filter>
+        <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED"/>
         <action android:name="android.intent.action.BOOT_COMPLETED"/>
         <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
         <action android:name="android.intent.action.TIME_SET"/>

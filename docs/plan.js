@@ -20,11 +20,11 @@ window.GROUPS = { am: "Morning", sc: "School", pm: "After school", nt: "Before b
 window.COLORS = [["#0D5C75", "Teal"], ["#1D2F6F", "Navy"], ["#A3221E", "Red"], ["#1E6B3C", "Green"], ["#55308D", "Purple"], ["#A84300", "Orange"], ["#262A30", "Black"]];
 const obj = x => x && typeof x === "object" && !Array.isArray(x) ? x : {}, hm = (s, d) => /^([01]\d|2[0-3]):[0-5]\d$/.test(s) ? s : d, mask = (s, d) => /^[01]{7}$/.test(s) ? s : d;
 const cfg = c => { c = obj(c); return { alarm: c.alarm === true, wake: hm(c.wake, "06:00"), days: mask(c.days, "1111111"), sleep: [8, 8.5, 9].includes(c.sleep) ? c.sleep : 8.5, out: hm(c.out, "15:00"), school: mask(c.school, "0111110"), nightLock: c.nightLock !== false, morningLock: c.morningLock !== false, voice: c.voice !== false,
-  color: COLORS.some(x => x[0] === c.color) ? c.color : COLORS[0][0], allow: Array.isArray(c.allow) ? c.allow.filter(x => typeof x === "string").slice(0, 60) : [], once: /^\d{4}-\d\d-\d\d$/.test(obj(c.once).d) ? { d: c.once.d, t: hm(c.once.t, "06:00") } : null } };
-const clean = x => { x = obj(x); const days = {}; for (const [k, v] of Object.entries(obj(x.days))) if (/^\d{4}-\d\d-\d\d$/.test(k)) days[k] = { d: [...new Set((Array.isArray(obj(v).d) ? v.d : []).filter(i => STEPS.some(s => s.id === i)))], n: Math.max(1, +obj(v).n || STEPS.length), m: ["pray", "meditate", "journal"].includes(obj(v).m) ? v.m : "" };
+  color: COLORS.some(x => x[0] === c.color) ? c.color : COLORS[0][0], extra: (Array.isArray(c.extra) ? c.extra : []).slice(0, 8).map(obj).filter(e => /^x[a-z0-9]{1,12}$/.test(e.id) && e.t && GROUPS[e.g]).map(e => ({ id: e.id, t: String(e.t).slice(0, 60), g: e.g })), allow: Array.isArray(c.allow) ? c.allow.filter(x => typeof x === "string").slice(0, 60) : [], once: /^\d{4}-\d\d-\d\d$/.test(obj(c.once).d) ? { d: c.once.d, t: hm(c.once.t, "06:00") } : null } };
+const clean = x => { x = obj(x); const days = {}; for (const [k, v] of Object.entries(obj(x.days))) if (/^\d{4}-\d\d-\d\d$/.test(k)) days[k] = { d: [...new Set((Array.isArray(obj(v).d) ? v.d : []).filter(i => STEPS.some(s => s.id === i) || /^x[a-z0-9]{1,12}$/.test(i)))], n: Math.max(1, +obj(v).n || STEPS.length), m: ["pray", "meditate", "journal"].includes(obj(v).m) ? v.m : "" };
   const t = obj(x.timer); const seen = {}; for (const k of Object.keys(obj(x.seen)).sort().slice(-90)) seen[k] = 1; return { cfg: cfg(x.cfg), days, seen, hi: x.hi === true, timer: STEPS.some(s => s.id === t.id && s.min) && t.end > 0 ? { id: t.id, start: +t.start, end: +t.end } : null } };
 const P = window.Plan = {
-  S: clean(null), clean,
+  S: null, clean,
   load() { try { this.S = clean(JSON.parse(localStorage.getItem(KEY) || "null")) } catch (e) {} },
   save() { try { localStorage.setItem(KEY, JSON.stringify(this.S)) } catch (e) {} },
   key: d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()),
@@ -34,7 +34,7 @@ const P = window.Plan = {
   date: k => new Date(k + "T12:00:00"),
   back(n) { const d = this.date(this.today()); d.setDate(d.getDate() - n); return this.key(d) },
   isSchool(k) { return this.S.cfg.school[this.date(k).getDay()] === "1" },
-  steps(k = this.today()) { const s = this.isSchool(k); return STEPS.filter(x => s || !x.school) },
+  steps(k = this.today()) { const s = this.isSchool(k); const e = this.S.cfg.extra, l = STEPS.filter(x => s || !x.school); return Object.keys(GROUPS).flatMap(g => [...l.filter(x => x.g === g), ...e.filter(x => x.g === g && (g !== "sc" || s)).map(x => ({ ...x, d: "", own: 1 }))]) },
   rec(k = this.today()) { return this.S.days[k] ||= { d: [], n: this.steps(k).length, m: "" } },
   has(id, k = this.today()) { return !!this.S.days[k]?.d.includes(id) },
   set(id, on, k = this.today()) { const r = this.rec(k), had = r.d.includes(id); if (k === this.today()) r.n = this.steps(k).length; if (on && !had) r.d.push(id); if (!on && had) r.d = r.d.filter(x => x !== id); this.save(); return on && !had },
@@ -52,5 +52,5 @@ const P = window.Plan = {
   group() { const n = new Date(), m = n.getHours() * 60 + n.getMinutes(), out = this.mins(this.S.cfg.out), l = this.lockAt() - 30; if (m < 240 || (l > out ? m >= l : m >= 1200)) return "nt"; if (!this.isSchool(this.today())) return m < 720 ? "am" : "pm"; return m < Math.min(this.mins(this.S.cfg.wake) + 150, 600) ? "am" : m < out ? "sc" : "pm" },
   next() { const l = this.steps().filter(s => !this.has(s.id)), g = Object.keys(GROUPS), i = g.indexOf(this.group()); return l.find(s => g.indexOf(s.g) >= i) || l[0] || null }
 };
-P.load();
+P.S = clean(null); P.load();
 })();

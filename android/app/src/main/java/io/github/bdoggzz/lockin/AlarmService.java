@@ -27,11 +27,14 @@ public class AlarmService extends Service {
       .setCategory(Notification.CATEGORY_ALARM).setVisibility(Notification.VISIBILITY_PUBLIC).setOngoing(true).setContentIntent(open).setFullScreenIntent(open, true).addAction(new Notification.Action.Builder(null, "I'm up", up).build()).build();
     if (Build.VERSION.SDK_INT >= 34) startForeground(11, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE); else startForeground(11, n);
     if (wl == null) { wl = getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "lockin:alarm"); wl.acquire(12 * Plan.MIN); }
-    if (mp == null) ring();
+    if (mp == null) { loud(); ring(); }
     if (Plan.overlay(this)) try { startActivity(new Intent(this, AlarmActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra("test", test)); } catch (Exception ignored) { }
     h.postDelayed(() -> { stopRing(); stopSelf(); }, 10 * Plan.MIN);
     return START_NOT_STICKY;
   }
+  /* an alarm nobody can hear is no alarm: bring the alarm volume up to 70% while it rings, then put it back */
+  int was = -1;
+  void loud() { try { AudioManager a = getSystemService(AudioManager.class); int v = a.getStreamVolume(AudioManager.STREAM_ALARM), t = Math.round(a.getStreamMaxVolume(AudioManager.STREAM_ALARM) * .7f); if (v < t) { a.setStreamVolume(AudioManager.STREAM_ALARM, t, 0); was = v; } } catch (Exception ignored) { } }
   void ring() {
     for (int t : new int[]{RingtoneManager.TYPE_ALARM, RingtoneManager.TYPE_RINGTONE, RingtoneManager.TYPE_NOTIFICATION}) {
       try { android.net.Uri u = RingtoneManager.getActualDefaultRingtoneUri(this, t); if (u == null) u = RingtoneManager.getDefaultUri(t); if (u == null) continue;
@@ -50,5 +53,5 @@ public class AlarmService extends Service {
       tts.setOnUtteranceProgressListener(new UtteranceProgressListener() { public void onStart(String u) { } public void onDone(String u) { h.post(() -> stopSelf()); } public void onError(String u) { h.post(() -> stopSelf()); } });
       tts.speak("Good morning. First, get ready for the day. Then pray, meditate, or journal. Leave your phone alone for the first hour.", TextToSpeech.QUEUE_FLUSH, null, "am"); });
   }
-  @Override public void onDestroy() { stopRing(); if (tts != null) { tts.shutdown(); tts = null; } if (wl != null && wl.isHeld()) wl.release(); super.onDestroy(); }
+  @Override public void onDestroy() { stopRing(); if (was >= 0) try { getSystemService(AudioManager.class).setStreamVolume(AudioManager.STREAM_ALARM, was, 0); } catch (Exception ignored) { } if (tts != null) { tts.shutdown(); tts = null; } if (wl != null && wl.isHeld()) wl.release(); super.onDestroy(); }
 }

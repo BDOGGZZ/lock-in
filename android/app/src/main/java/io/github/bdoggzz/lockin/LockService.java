@@ -49,6 +49,7 @@ public class LockService extends Service {
     String sms = Telephony.Sms.getDefaultSmsPackage(this); if (sms != null) ok.add(sms);
     for (ResolveInfo r : getPackageManager().queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), PackageManager.MATCH_ALL)) ok.add(r.activityInfo.packageName);
     String ime = Settings.Secure.getString(getContentResolver(), Settings.Secure.DEFAULT_INPUT_METHOD); if (ime != null && ime.contains("/")) ok.add(ime.substring(0, ime.indexOf('/')));
+    if (kind(this).equals("homework")) ok.add("io.github.bdoggzz.study");
     JSONArray a = Plan.cfg(this).optJSONArray("allow"); if (a != null) for (int i = 0; i < a.length(); i++) ok.add(a.optString(i));
   }
   final Runnable loop = new Runnable() { public void run() {

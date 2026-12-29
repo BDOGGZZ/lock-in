@@ -12,7 +12,13 @@ final class Plan {
   static final int WAKE = 1, NIGHT = 2, PREP = 3, AFTER = 4, TEST = 5;
   static final long MIN = 60_000L;
 
-  static SharedPreferences p(Context c) { return c.getSharedPreferences("lockin", 0); }
+  private static boolean moved;
+  /** kept where the phone can read it before the first unlock, so the alarm still rings after an overnight restart */
+  static SharedPreferences p(Context c) {
+    Context d = c.createDeviceProtectedStorageContext();
+    if (!moved && c.getSystemService(UserManager.class).isUserUnlocked()) { moved = true; if (!d.getSharedPreferences("lockin", 0).contains("cfg")) d.moveSharedPreferencesFrom(c, "lockin"); }
+    return d.getSharedPreferences("lockin", 0);
+  }
   static JSONObject cfg(Context c) { try { return new JSONObject(p(c).getString("cfg", "{}")); } catch (JSONException e) { return new JSONObject(); } }
   static LocalTime time(String s, String d) { try { return LocalTime.parse(s); } catch (Exception e) { return LocalTime.parse(d); } }
   static long at(LocalDate d, LocalTime t) { return d.atTime(t).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli(); }
