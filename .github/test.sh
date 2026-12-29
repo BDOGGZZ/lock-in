@@ -11,6 +11,9 @@ no() { for i in 1 2 3; do if ! cover; then say "PASS $1"; return; fi; sleep 2; d
 prefs() { adb shell cat /data/user_de/0/$P/shared_prefs/lockin.xml; }
 clock() { adb shell "date $1" ; adb shell am broadcast -a android.intent.action.TIME_SET >/dev/null 2>&1; sleep 4; }
 shot() { adb exec-out screencap -p > $O/$1.png; }
+# the emulator's own launcher sometimes stops responding and its pop up covers the app; our own hangs are still caught below
+adb shell settings put global hide_error_dialogs 1
+sleep 15; for i in 1 2 3; do has "responding" || break; say "NOTE closed a launcher pop up"; tap 'text="Close app"'; sleep 4; done
 adb install -r /tmp/lock-in.apk; adb shell pm grant $P android.permission.POST_NOTIFICATIONS
 adb shell appops set $P GET_USAGE_STATS allow; adb shell appops set $P SYSTEM_ALERT_WINDOW allow
 adb shell settings put system time_12_24 12; adb shell am start -W -n $P/.Main; sleep 8; shot 1-welcome; want welcome "Turn on my alarm"
@@ -44,7 +47,7 @@ clock "${m2}${d2}0701${y2}.00"; sleep 8; adb shell am start -a android.intent.ac
 adb shell am start -W -n $P/.Main; sleep 5; shot 13-after
 # a lock the person plans starts and ends by itself
 seek() { for i in 1 2 3 4 5 6 7 8 9; do has "$1"; y=$(tr '>' '\n' < $O/last.xml | grep -m1 "$1" | grep -oE '\]\[[0-9]+,[0-9]+\]' | grep -oE '[0-9]+' | tail -1); [ -n "$y" ] && [ "$y" -gt 400 ] && [ "$y" -lt 2000 ] && { tap "$1"; return; }; adb shell input swipe 500 1500 500 900 400; sleep 1; done; }
-tap 'text="Setup"'; sleep 3; seek 'text="Plan a lock"'; sleep 3; shot 15-plan; tap 'text="Save"'; sleep 3; shot 16-planned; want lock-planned "Phone away"; adb shell input keyevent HOME
+for i in 1 2 3 4; do tap 'text="Setup"'; sleep 3; has "Phone lock" && break; adb shell input tap 930 2249; sleep 3; has "Phone lock" && break; done; seek 'text="Plan a lock"'; sleep 3; shot 15-plan; tap 'text="Save"'; sleep 3; shot 16-planned; want lock-planned "Phone away"; adb shell input keyevent HOME
 clock "${m2}${d2}1759${y2}.45"; sleep 22; adb shell am start -a android.intent.action.VIEW -d https://example.com; sleep 6; shot 17-planned-on; yes planned-lock-starts
 clock "${m2}${d2}1846${y2}.00"; sleep 8; adb shell am start -a android.intent.action.VIEW -d https://example.com; sleep 6; no planned-lock-ends
 adb shell am start -W -n $P/.Main; sleep 4; tap 'text="Log"'; sleep 3; shot 18-log; want log "Goals this week"
@@ -52,4 +55,5 @@ adb logcat -d -t 4000 | grep -E "FATAL|AndroidRuntime: |E .*lockin|chromium" | t
 # restart overnight with a PIN set: the next alarm must be planned before anyone unlocks the phone
 adb shell locksettings set-pin 1234 >/dev/null 2>&1; adb shell sync; adb reboot; sleep 25; adb wait-for-device; for i in $(seq 1 40); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 3; done; sleep 20
 say "user state after restart: $(adb shell dumpsys user | grep -m1 -oE 'RUNNING_[A-Z]+')"; adb shell dumpsys alarm | grep -q "walarm\*:lockin.1" && say "PASS alarm-planned-after-restart" || { say "FAIL alarm-planned-after-restart"; fail=1; }
+adb logcat -d -b system,main,crash | grep -q "ANR in $P" && { say "FAIL app-stopped-responding"; fail=1; }
 exit $fail
