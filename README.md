@@ -1,2 +1,20 @@
-# lock-in
-Lock In: a free daily routine app for high schoolers with a 6 a.m. alarm, phone locks and streaks.
+# Lock In
+
+A free daily plan for high schoolers: up at 6 a.m., phone locked when it counts, homework done, 8 to 9 hours of sleep.
+
+**Open it:** https://bdoggzz.github.io/lock-in/
+
+**Android download:** [lock-in.apk](https://github.com/BDOGGZZ/lock-in/releases/latest/download/lock-in.apk)
+
+## The day
+
+* **Morning:** alarm at 6, get ready, pray, meditate or journal, healthy breakfast, make the bed and clean the room, 5 minutes of sunshine. Phone locked for the first hour.
+* **School:** be intentional about learning everything your teachers teach.
+* **After school:** at least 30 minutes outdoors or active, then a homework hour with the phone locked.
+* **Before bed:** set the alarm, phone locked for the last hour, read 5 pages, write down one thing that interested you.
+
+## How it is made
+
+`docs/` is the whole interface in plain HTML, CSS and JavaScript. It is the website, and the Android app carries the same files inside it. `android/` adds the alarm (`AlarmService`), the phone lock (`LockService`) and the schedule (`Plan`). The app asks for no internet permission.
+
+`.github/workflows/android.yml` builds, tests on an emulator, signs and publishes the app. The signing key is in this repository's Actions secrets. Fonts: Big Shoulders and Hanken Grotesk, SIL Open Font License.

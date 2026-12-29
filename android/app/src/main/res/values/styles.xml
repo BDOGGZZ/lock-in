@@ -1,0 +1,2 @@
+<resources><color name="brand">#0D5C75</color>
+<style name="App" parent="@android:style/Theme.Material.NoActionBar"><item name="android:windowBackground">@color/brand</item></style></resources>
