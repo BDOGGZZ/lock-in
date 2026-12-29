@@ -46,7 +46,7 @@ const P = window.Plan = {
   /* lights out and the start of the last hour, as minutes after midnight, for a given wake time */
   bed(w = this.S.cfg.wake) { return (this.mins(w) - this.S.cfg.sleep * 60 + 1440) % 1440 },
   lockAt(w) { return (this.bed(w) - 60 + 1440) % 1440 },
-  say(m) { const h = Math.floor(m / 60) % 24; return (h % 12 || 12) + ":" + pad(m % 60) + (h < 12 ? " a.m." : " p.m.") },
+  say(m) { const h = Math.floor(m / 60) % 24; return (h % 12 || 12) + ":" + pad(m % 60) + (h < 12 ? " AM" : " PM") },
   /* the date and time of the next alarm */
   nextWake() { const c = this.S.cfg, now = new Date(); for (let i = 0; i < 9; i++) { const d = new Date(now); d.setDate(d.getDate() + i); const k = this.key(d), one = c.once?.d === k; if (!one && c.days[d.getDay()] !== "1") continue; const t = one ? c.once.t : c.wake; d.setHours(+t.slice(0, 2), +t.slice(3), 0, 0); if (d > now) return { k, t, at: +d } } return null },
   group() { const n = new Date(), m = n.getHours() * 60 + n.getMinutes(), out = this.mins(this.S.cfg.out), l = this.lockAt() - 30; if (m < 240 || (l > out ? m >= l : m >= 1200)) return "nt"; if (!this.isSchool(this.today())) return m < 720 ? "am" : "pm"; return m < Math.min(this.mins(this.S.cfg.wake) + 150, 600) ? "am" : m < out ? "sc" : "pm" },

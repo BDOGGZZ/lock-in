@@ -5,6 +5,11 @@ say() { echo "$1" | tee -a $O/log.txt; }
 has() { adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml | tee $O/last.xml | grep -q "$1"; }
 want() { for i in 1 2 3 4 5 6 7 8; do if has "$2"; then say "PASS $1"; return; fi; sleep 2; done; say "FAIL $1"; cp $O/last.xml "$O/fail-$1.xml" 2>/dev/null; fail=1; }
 tap() { has "$1"; b=$(tr '>' '\n' < $O/last.xml | grep -m1 "$1" | grep -oE 'bounds="\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]"' | grep -oE '[0-9]+' | xargs); set -- $b; [ -n "$4" ] && adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)); }
+cover() { adb shell dumpsys window windows | grep -A30 "io.github.bdoggzz.lockin" | grep -q "APPLICATION_OVERLAY"; }
+yes() { for i in 1 2 3 4 5; do if cover; then say "PASS $1"; return; fi; sleep 2; done; say "FAIL $1"; fail=1; }
+no() { for i in 1 2 3; do if ! cover; then say "PASS $1"; return; fi; sleep 2; done; say "FAIL $1"; fail=1; }
+prefs() { adb shell cat /data/data/$P/shared_prefs/lockin.xml; }
+clock() { adb shell "date $1" ; adb shell am broadcast -a android.intent.action.TIME_SET >/dev/null 2>&1; sleep 4; }
 shot() { adb exec-out screencap -p > $O/$1.png; }
 adb install -r /tmp/lock-in.apk; adb shell pm grant $P android.permission.POST_NOTIFICATIONS
 adb shell appops set $P GET_USAGE_STATS allow; adb shell appops set $P SYSTEM_ALERT_WINDOW allow
@@ -15,19 +20,26 @@ adb shell dumpsys alarm | grep -A3 "$P" | head -40 > $O/alarms.txt; adb shell du
 tap 'text="Today"'; sleep 2; shot 3-today
 adb root >/dev/null 2>&1; sleep 4; adb wait-for-device
 adb shell "am start -W -n $P/.Main"; sleep 3; for i in 1 2 3; do adb shell input swipe 500 1700 500 600 300; sleep 1; done; shot 4-list; tap 'text="1 hr"'; sleep 3; shot 5-homework; want homework "Homework hour"
-adb shell am start -a android.intent.action.VIEW -d https://example.com; sleep 6; shot 6-blocked; want blocks-browser "Back to it"
-tap "Back to it"; sleep 4; shot 7-home; if has "Back to it"; then say "FAIL go-home"; fail=1; else say "PASS go-home"; fi
-adb shell am start -a android.intent.action.DIAL -d tel:5551234; sleep 5; shot 8-phone; if has "Back to it"; then say "FAIL phone-allowed"; fail=1; else say "PASS phone-allowed"; fi
-adb shell am start -a android.settings.SETTINGS; sleep 5; if has "Back to it"; then say "FAIL settings-allowed"; fail=1; else say "PASS settings-allowed"; fi
+adb shell am start -a android.intent.action.VIEW -d https://example.com; sleep 6; shot 6-blocked; yes blocks-browser
+adb shell input tap 540 1449; sleep 4; shot 7-home; no go-home
+adb shell am start -a android.intent.action.DIAL -d tel:5551234; sleep 5; shot 8-phone; no phone-allowed
+adb shell am start -a android.settings.SETTINGS; sleep 5; no settings-allowed
 # lock runs out by itself, then the real 6 a.m. alarm with the screen off
 adb shell settings put global auto_time 0; T=$(adb shell date +%Y-%m-%d | tr -d '\r')
 N=$(adb shell "date -d '$T 12:00' +%s" | tr -d '\r'); D=$(date -u -d "@$((N+86400))" +%Y-%m-%d); IFS=- read y m d <<< "$D"
 adb shell input keyevent HOME; adb shell "date ${m}${d}0559${y}.40"; adb shell am broadcast -a android.intent.action.TIME_SET >/dev/null 2>&1; sleep 4; adb shell input keyevent SLEEP
 say "clock is $(adb shell date)"; sleep 30; shot 9-alarm; want alarm-rings "I'm up"; adb shell dumpsys audio | grep -iE "usage=USAGE_ALARM" | head -3 > $O/audio.txt; adb shell dumpsys vibrator_manager 2>/dev/null | head -30 >> $O/audio.txt
 tap "I'm up"; sleep 3; shot 10-awake; want first-steps "Pray, meditate or journal"; tap "Put the phone down"; sleep 3
-adb shell wm dismiss-keyguard; sleep 2; adb shell am start -a android.intent.action.VIEW -d https://example.com; sleep 6; shot 11-morning; want morning-lock "First hour of the day"
+adb shell wm dismiss-keyguard; sleep 2; adb shell am start -a android.intent.action.VIEW -d https://example.com; sleep 6; shot 11-morning; yes morning-lock
 # emergency way out
-tap "I need my phone"; sleep 66; shot 12-unlock; tap "Unlock and end"; sleep 4; if has "Back to it"; then say "FAIL unlock"; fail=1; else say "PASS unlock"; fi
+adb shell input tap 540 1683; sleep 5; adb shell input tap 540 1683; sleep 2; yes unlock-waits-a-minute; sleep 58; shot 12-unlock; adb shell input tap 540 1683; sleep 4; no unlock-after-a-minute
+prefs | grep -q "morning.*broken" && say "PASS broken-recorded" || { say "FAIL broken-recorded"; fail=1; }
+# the hour before bed starts on its own, survives a crash and a restart, and ends at the next alarm
+clock "${m}${d}2029${y}.45"; sleep 25; adb shell am start -a android.intent.action.VIEW -d https://example.com; sleep 6; shot 14-night; yes night-lock
+adb shell "kill -9 \$(pidof $P)"; sleep 3; adb shell am broadcast -a android.intent.action.BOOT_COMPLETED -n $P/.Rx >/dev/null; sleep 6; adb shell am start -a android.intent.action.VIEW -d https://example.com; sleep 5; yes night-lock-after-restart
+D2=$(date -u -d "$D +1 day" +%Y-%m-%d); IFS=- read y2 m2 d2 <<< "$D2"; clock "${m2}${d2}0559${y2}.40"; sleep 32; want second-alarm "I'm up"; tap "I'm up"; sleep 2
+prefs | tee $O/prefs.txt | grep -q "night.*done" && say "PASS night-recorded" || { say "FAIL night-recorded"; fail=1; }
+clock "${m2}${d2}0701${y2}.00"; sleep 8; adb shell am start -a android.intent.action.VIEW -d https://example.com; sleep 6; no morning-lock-ends
 adb shell am start -W -n $P/.Main; sleep 5; shot 13-after
-adb logcat -d -t 4000 | grep -E "FATAL|AndroidRuntime|lockin|Console" | tail -60 > $O/logcat.txt; grep -q "FATAL EXCEPTION" $O/logcat.txt && grep -q "$P" $O/logcat.txt && { say "FAIL crash"; fail=1; }
+adb logcat -d -t 4000 | grep -E "FATAL|AndroidRuntime: |E .*lockin|chromium" | tail -60 > $O/logcat.txt; grep -q "FATAL EXCEPTION" $O/logcat.txt && grep -q "$P" $O/logcat.txt && { say "FAIL crash"; fail=1; }
 exit $fail

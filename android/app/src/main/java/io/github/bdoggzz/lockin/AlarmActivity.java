@@ -15,6 +15,7 @@ public class AlarmActivity extends Activity {
     super.onCreate(s); if (Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(true); setTurnScreenOn(true); }
     getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON | WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED | WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON);
     test = getIntent().getBooleanExtra("test", false); big = Ui.big(this); body = Ui.body(this); int c = Ui.color(this);
+    getWindow().setStatusBarColor(c); getWindow().setNavigationBarColor(c);
     LinearLayout v = new LinearLayout(this); v.setOrientation(LinearLayout.VERTICAL); v.setBackgroundColor(c); int p = Ui.dp(this, 26); v.setPadding(p, p, p, p);
     v.setOnApplyWindowInsetsListener((x, in) -> { x.setPadding(p, p + in.getSystemWindowInsetTop(), p, p + in.getSystemWindowInsetBottom()); return in; });
     time = Ui.text(this, "", 104, big, Color.WHITE); v.addView(time); head = Ui.text(this, test ? "Test alarm" : "Time to get up", 34, big, Color.WHITE); v.addView(head);

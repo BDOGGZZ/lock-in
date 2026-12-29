@@ -22,12 +22,20 @@ public class Main extends Activity {
     /* only our own page ever loads in here, so nothing else can reach the bridge */
     w.setWebViewClient(new WebViewClient() { @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { Uri u = r.getUrl(); if ("file".equals(u.getScheme())) return !String.valueOf(u.getPath()).startsWith("/android_asset/"); if ("https".equals(u.getScheme())) try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception ignored) { } return true; } });
     android.widget.FrameLayout f = new android.widget.FrameLayout(this); f.addView(w); f.setOnApplyWindowInsetsListener((v, in) -> { v.setPadding(0, in.getSystemWindowInsetTop(), 0, in.getSystemWindowInsetBottom()); return in.consumeSystemWindowInsets(); });
-    setContentView(f); w.loadUrl(HOME); f.setBackgroundColor(Ui.color(this));
+    setContentView(f); bars(Ui.color(this), Ui.color(this)); w.loadUrl(HOME);
   }
   @Override protected void onResume() { super.onResume(); LockService.resume(this); w.evaluateJavascript("window.onPhone&&onPhone()", null); }
   @Override public void onRequestPermissionsResult(int r, String[] p, int[] g) { w.evaluateJavascript("window.onPhone&&onPhone()", null); }
   @SuppressWarnings("deprecation") @Override public void onBackPressed() { w.evaluateJavascript("window.onBack?onBack():false", v -> { if (!"true".equals(v)) moveTaskToBack(true); }); }
   @Override protected void onDestroy() { w.destroy(); super.onDestroy(); }
+
+  /** the strips behind the status bar and the navigation bar match the page */
+  @SuppressWarnings("deprecation") void bars(int top, int low) {
+    ((View) w.getParent()).setBackground(new android.graphics.drawable.Drawable() { final android.graphics.Paint p = new android.graphics.Paint();
+      public void draw(android.graphics.Canvas k) { android.graphics.Rect b = getBounds(); p.setColor(top); k.drawRect(b.left, b.top, b.right, b.centerY(), p); p.setColor(low); k.drawRect(b.left, b.centerY(), b.right, b.bottom, p); }
+      public void setAlpha(int a) { } public void setColorFilter(android.graphics.ColorFilter f) { } public int getOpacity() { return android.graphics.PixelFormat.OPAQUE; } });
+    Window x = getWindow(); x.setStatusBarColor(top); x.setNavigationBarColor(low); int f = 0; if (Color.luminance(top) > .5f) f |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR; if (Color.luminance(low) > .5f) f |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR; x.getDecorView().setSystemUiVisibility(f);
+  }
 
   void open(String a, boolean pkg) { Intent i = new Intent(a); if (pkg) i.setData(Uri.parse("package:" + getPackageName())); try { startActivity(i); } catch (Exception e) { try { startActivity(new Intent(a)); } catch (Exception x) { startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()))); } } }
 
@@ -52,6 +60,6 @@ public class Main extends Activity {
     @JavascriptInterface public String apps() { JSONArray a = new JSONArray(); PackageManager m = getPackageManager(); TreeMap<String, String> t = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
       for (ResolveInfo r : m.queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)) { String p = r.activityInfo.packageName; if (!p.equals(getPackageName())) t.put(r.loadLabel(m) + "\n" + p, p); }
       for (Map.Entry<String, String> e : t.entrySet()) a.put(new JSONArray().put(e.getValue()).put(e.getKey().split("\n")[0])); return a.toString(); }
-    @JavascriptInterface public void color(String c) { runOnUiThread(() -> { try { ((View) w.getParent()).setBackgroundColor(Color.parseColor(c)); } catch (Exception ignored) { } }); }
+    @JavascriptInterface public void color(String top, String low) { runOnUiThread(() -> { try { bars(Ui.css(top), Ui.css(low)); } catch (Exception ignored) { } }); }
   }
 }
