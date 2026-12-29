@@ -1,0 +1,27 @@
+PASS welcome
+PASS setup
+PASS homework
+PASS blocks-browser
+PASS go-home
+PASS phone-allowed
+PASS settings-allowed
+clock is Wed Dec 30 05:59:46 UTC 2026
+PASS alarm-rings
+alarm volume while ringing: 5 (was 1)
+PASS turns-itself-up
+PASS first-steps
+PASS morning-lock
+PASS unlock-waits-a-minute
+PASS unlock-after-a-minute
+PASS broken-recorded
+PASS night-lock
+PASS night-lock-after-restart
+PASS second-alarm
+PASS night-recorded
+PASS morning-lock-ends
+PASS lock-planned
+PASS planned-lock-starts
+PASS planned-lock-ends
+PASS log
+user state after restart: RUNNING_LOCKED
+PASS alarm-planned-after-restart

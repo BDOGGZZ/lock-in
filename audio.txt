@@ -1,0 +1,21 @@
+  AudioPlaybackConfiguration piid:135 deviceId:2 type:android.media.MediaPlayer u/pid:10192/3773 state:started attr:AudioAttributes: usage=USAGE_ALARM content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null sessionId:153 mutedState:none  FormatInfo{isSpatialized=false, channelMask=0x3, sampleRate=44100}
+12-30 06:00:00:078 player piid:135 new AudioAttributes:AudioAttributes: usage=USAGE_ALARM content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null
+	AudioAttributes: usage=USAGE_ALARM content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null forVolume: true stream: STREAM_ALARM(4)
+Vibrator Manager Service:
+  mVibrationSettings:
+    VibrationSettings{mVibratorConfig=VibrationConfig{mHapticChannelMaxVibrationAmplitude=0.0, mRampStepDurationMs=5, mRampDownDurationMs=0, mDefaultAlarmIntensity=2, mDefaultHapticFeedbackIntensity=2, mDefaultMediaIntensity=2, mDefaultNotificationIntensity=2, mDefaultRingIntensity=2}, mVibrateInputDevices=false, mBatterySaverMode=false, mVibrateOn=true, mVibrationIntensities={UNKNOWN=(MEDIUM,default:MEDIUM), ALARM=(MEDIUM,default:MEDIUM), TOUCH=(MEDIUM,default:MEDIUM), MEDIA=(MEDIUM,default:MEDIUM), RINGTONE=(MEDIUM,default:MEDIUM), PHYSICAL_EMULATION=(MEDIUM,default:MEDIUM), NOTIFICATION=(MEDIUM,default:MEDIUM), HARDWARE_FEEDBACK=(MEDIUM,default:MEDIUM), COMMUNICATION_REQUEST=(MEDIUM,default:MEDIUM), ACCESSIBILITY=(MEDIUM,default:MEDIUM), }, mProcStatesCache={1001=0, 1002=0, 1068=0, 1073=0, 2000=19, 10084=19, 10085=19, 10086=8, 10090=19, 10091=19, 10093=19, 10098=19, 10099=19, 10104=19, 10108=19, 10116=19, 10117=19, 10118=15, 10119=15, 10121=19, 10123=19, 10124=19, 10125=19, 10127=5, 10128=8, 10129=19, 10130=5, 10131=5, 10132=5, 10136=19, 10138=19, 10139=7, 10141=19, 10142=19, 10145=19, 10147=19, 10149=19, 10155=19, 10156=19, 10158=19, 10160=19, 10164=19, 10166=19, 10168=1, 10169=5, 10171=0, 10172=19, 10174=5, 10176=19, 10183=19, 10190=19, 10191=19, 10192=2, 90000=19, 99000=3}}
+
+  mVibratorControllers:
+    VibratorController{mVibratorInfo=VibratorInfo{mId=1, mCapabilities=[ON_CALLBACK, PERFORM_CALLBACK, COMPOSE_EFFECTS, COMPOSE_PWLE_EFFECTS, ALWAYS_ON_CONTROL, AMPLITUDE_CONTROL, FREQUENCY_CONTROL, EXTERNAL_CONTROL, EXTERNAL_AMPLITUDE_CONTROL], mCapabilities flags=11111111111, mSupportedEffects=[CLICK, TICK], mSupportedBraking=[NONE, CLAB], mSupportedPrimitives=[PRIMITIVE_NOOP(0ms), PRIMITIVE_CLICK(100ms), PRIMITIVE_THUD(100ms), PRIMITIVE_SPIN(100ms), PRIMITIVE_QUICK_RISE(100ms), PRIMITIVE_SLOW_RISE(100ms), PRIMITIVE_QUICK_FALL(100ms), PRIMITIVE_TICK(100ms), PRIMITIVE_LOW_TICK(100ms)], mPrimitiveDelayMax=1000, mCompositionSizeMax=256, mPwlePrimitiveDurationMax=16383, mPwleSizeMax=126, mQFactor=11.0, mFrequencyProfile=FrequencyProfile{mFrequencyRange=[140.0, 160.0], mMinFrequency=140.0, mResonantFrequency=150.0, mFrequencyResolution=1.0, mMaxAmplitudes count=21}}, mVibratorInfoLoadSuccessful=true, mIsVibrating=true, mCurrentAmplitude=1.0, mIsUnderExternalControl=false, mVibratorStateListeners count=0}
+
+  mCurrentVibration:
+    createTime: 12-30 06:00:00.143, startTime: 12-30 06:00:00.147, endTime: null, durationMs: -1, status: running, effect: Mono{mEffect=Composed{segments=[Step{amplitude=0.0, frequencyHz=0.0, duration=0}, Step{amplitude=1.0, frequencyHz=0.0, duration=600}, Step{amplitude=0.0, frequencyHz=0.0, duration=500}], repeat=0}}, originalEffect: Mono{mEffect=Composed{segments=[Step{amplitude=0.0, frequencyHz=0.0, duration=0}, Step{amplitude=-1.0, frequencyHz=0.0, duration=600}, Step{amplitude=0.0, frequencyHz=0.0, duration=500}], repeat=0}}, scale: 0.00, callerInfo: CallerInfo{ attrs=VibrationAttributes: Usage=ALARM Audio Usage= USAGE_ALARM Flags=0, uid=10192, displayId=-1, opPkg=io.github.bdoggzz.lockin, reason=null}
+
+  mNextVibration:
+    null
+
+  mCurrentExternalVibration:
+    null
+
+
+  Previous external vibrations:

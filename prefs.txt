@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <long name="until" value="1798700400002" />
+    <string name="cfg">{&quot;alarm&quot;:true,&quot;wake&quot;:&quot;06:00&quot;,&quot;days&quot;:&quot;1111111&quot;,&quot;sleep&quot;:8.5,&quot;out&quot;:&quot;15:00&quot;,&quot;school&quot;:&quot;0111110&quot;,&quot;nightLock&quot;:true,&quot;morningLock&quot;:true,&quot;voice&quot;:true,&quot;color&quot;:&quot;#0D5C75&quot;,&quot;extra&quot;:[],&quot;locks&quot;:[],&quot;allow&quot;:[],&quot;once&quot;:null}</string>
+    <string name="results">{&quot;2026-12-29&quot;:{&quot;homework&quot;:&quot;done&quot;},&quot;2026-12-30&quot;:{&quot;morning&quot;:&quot;broken&quot;,&quot;night&quot;:&quot;done&quot;}}</string>
+    <string name="kind">morning</string>
+    <long name="since" value="1798696800002" />
+</map>

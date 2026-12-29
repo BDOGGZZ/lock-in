@@ -1,0 +1,51 @@
+    RTC_WAKEUP #29: Alarm{a49c8e1 type 0 origWhen 1798574400000 whenElapsed 15337855 io.github.bdoggzz.lockin}
+      tag=*walarm*:lockin.3
+      type=RTC_WAKEUP origWhen=2026-12-29 20:00:00.000 window=0 exactAllowReason=policy_permission repeatInterval=0 count=0 flags=0x5
+      policyWhenElapsed: requester=+4h14m18s870ms app_standby=-5s896ms device_idle=-- battery_saver=-5s896ms tare=-5s896ms
+--
+      operation=PendingIntent{ba54606: PendingIntentRecord{f58d4c7 io.github.bdoggzz.lockin broadcastIntent}}
+      idle-options=Bundle[{android.pendingIntent.backgroundActivityAllowed=false, android:broadcast.temporaryAppAllowlistReasonCode=302, android:broadcast.temporaryAppAllowlistDuration=10000, android:broadcast.temporaryAppAllowlistReason=, android:broadcast.temporaryAppAllowlistType=0, android:broadcast.flags=8}]
+    RTC_WAKEUP #30: Alarm{2916af4 type 0 origWhen 1798576200000 whenElapsed 17137854 io.github.bdoggzz.lockin}
+      tag=*walarm*:lockin.2
+      type=RTC_WAKEUP origWhen=2026-12-29 20:30:00.000 window=0 exactAllowReason=policy_permission repeatInterval=0 count=0 flags=0x5
+      policyWhenElapsed: requester=+4h44m18s869ms app_standby=-5s905ms device_idle=-- battery_saver=-5s905ms tare=-5s905ms
+--
+      operation=PendingIntent{339121d: PendingIntentRecord{23fbc92 io.github.bdoggzz.lockin broadcastIntent}}
+      idle-options=Bundle[{android.pendingIntent.backgroundActivityAllowed=false, android:broadcast.temporaryAppAllowlistReasonCode=302, android:broadcast.temporaryAppAllowlistDuration=10000, android:broadcast.temporaryAppAllowlistReason=, android:broadcast.temporaryAppAllowlistType=0, android:broadcast.flags=8}]
+    ELAPSED_WAKEUP #31: Alarm{b83f663 type 2 origWhen 21600000 whenElapsed 21600000 com.android.providers.calendar}
+      tag=*walarm*:com.android.providers.calendar.intent.CalendarProvider2
+--
+    RTC_WAKEUP #41: Alarm{355b4a8 type 0 origWhen 1798610400000 whenElapsed 51337854 io.github.bdoggzz.lockin}
+      tag=*walarm*:lockin.1
+      type=RTC_WAKEUP origWhen=2026-12-30 06:00:00.000 window=0 exactAllowReason=policy_permission repeatInterval=0 count=0 flags=0x3
+      policyWhenElapsed: requester=+14h14m18s869ms app_standby=-5s907ms device_idle=-- battery_saver=-- tare=-5s907ms
+--
+        showIntent=PendingIntent{a794bc1: PendingIntentRecord{3003f66 io.github.bdoggzz.lockin startActivity}}
+      operation=PendingIntent{95042a7: PendingIntentRecord{fa57354 io.github.bdoggzz.lockin broadcastIntent}}
+      idle-options=Bundle[{android.pendingIntent.backgroundActivityAllowed=false, android:broadcast.temporaryAppAllowlistReasonCode=301, android:broadcast.temporaryAppAllowlistDuration=10000, android:broadcast.temporaryAppAllowlistReason=, android:broadcast.temporaryAppAllowlistType=0, android:broadcast.flags=8}]
+    ELAPSED #42: Alarm{98de2fd type 3 origWhen 53672939 whenElapsed 53672939 com.google.android.gms}
+      tag=*alarm*:com.google.android.location.ALARM_WAKEUP_IN_OUT_DOOR_COLLECTOR
+--
+    RTC_WAKEUP #47: Alarm{c8d4e16 type 0 origWhen 1798643700000 whenElapsed 84637855 io.github.bdoggzz.lockin}
+      tag=*walarm*:lockin.4
+      type=RTC_WAKEUP origWhen=2026-12-30 15:15:00.000 window=0 exactAllowReason=policy_permission repeatInterval=0 count=0 flags=0x5
+      policyWhenElapsed: requester=+23h29m18s870ms app_standby=-5s896ms device_idle=-- battery_saver=-5s896ms tare=-5s896ms
+--
+      operation=PendingIntent{f92397: PendingIntentRecord{b65984 io.github.bdoggzz.lockin broadcastIntent}}
+      idle-options=Bundle[{android.pendingIntent.backgroundActivityAllowed=false, android:broadcast.temporaryAppAllowlistReasonCode=302, android:broadcast.temporaryAppAllowlistDuration=10000, android:broadcast.temporaryAppAllowlistReason=, android:broadcast.temporaryAppAllowlistType=0, android:broadcast.flags=8}]
+    ELAPSED #48: Alarm{d02856d type 3 origWhen 86400000 whenElapsed 86400000 com.google.android.gms}
+      tag=*alarm*:com.google.android.gms/.analytics.internal.PlayLogReportingService
+--
+  Next wake from idle: Alarm{355b4a8 type 0 origWhen 1798610400000 whenElapsed 51337854 io.github.bdoggzz.lockin}
+    tag=*walarm*:lockin.1
+  Next alarm clock information: 
+    user:0 pendingSend:false time:1798610400000 = 2026-12-30 06:00:00.000 = +14h14m18s461ms
+  
+  67 pending alarms: 
+    ELAPSED #1: Alarm{be272b3 type 3 origWhen 82499 whenElapsed 82499 com.google.android.gms}
+--
+  Next wake from idle: Alarm{355b4a8 type 0 origWhen 1798610400000 whenElapsed 51337854 io.github.bdoggzz.lockin}
+    tag=*walarm*:lockin.1
+    type=RTC_WAKEUP origWhen=2026-12-30 06:00:00.000 window=0 exactAllowReason=policy_permission repeatInterval=0 count=0 flags=0x3
+    policyWhenElapsed: requester=+14h14m18s460ms app_standby=-6s316ms device_idle=-- battery_saver=-- tare=-6s316ms
+    whenElapsed=+14h14m18s460ms maxWhenElapsed=+14h14m18s460ms
