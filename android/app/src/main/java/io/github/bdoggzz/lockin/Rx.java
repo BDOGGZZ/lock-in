@@ -16,6 +16,7 @@ public class Rx extends BroadcastReceiver {
     } else if (what == Plan.NIGHT) { long w = Plan.nextWake(c); if (w > now && w - now < 11 * 60 * Plan.MIN) { LockService.finishOld(c); LockService.begin(c, "night", now, w); }
     } else if (what == Plan.PREP) { long n = Plan.nextNight(c); note(c, 21, "Your phone locks at " + Plan.clock(c, n > now ? n : now + 30 * Plan.MIN), "Check tomorrow's alarm, then grab your book and some paper.");
     } else if (what == Plan.AFTER) note(c, 22, "School is out", "Get outside or active for at least 30 minutes, then start your homework hour.");
+    else if (what >= Plan.EXTRA && what < Plan.EXTRA + 5) { org.json.JSONObject o = Plan.extra(c, what - Plan.EXTRA); if (o != null && !LockService.active(c)) { LockService.finishOld(c); Plan.p(c).edit().putString("label", o.optString("n", "Phone away")).commit(); LockService.begin(c, "extra", now, now + Plan.length(o)); } }
     else if (a.equals(Intent.ACTION_LOCKED_BOOT_COMPLETED)) { Plan.schedule(c); return; }
     else if (a.equals(Intent.ACTION_BOOT_COMPLETED) || a.equals(Intent.ACTION_MY_PACKAGE_REPLACED)) LockService.resume(c);
     if (what != Plan.TEST) Plan.schedule(c);

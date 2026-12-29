@@ -45,9 +45,9 @@ public class Main extends Activity {
       long wake = Plan.nextWake(Main.this); if (LockService.active(Main.this) && "night".equals(LockService.kind(Main.this)) && wake > 0 && wake - System.currentTimeMillis() < 14 * 60 * Plan.MIN) Plan.p(Main.this).edit().putLong("until", wake).commit();
       if (LockService.active(Main.this)) LockService.go(Main.this); }
     @JavascriptInterface public String state() { try { Context c = Main.this; if (!LockService.kind(c).isEmpty() && !LockService.active(c)) LockService.finishOld(c);
-      return new JSONObject().put("kind", LockService.kind(c)).put("until", LockService.until(c)).put("since", LockService.since(c)).put("wake", Plan.nextWake(c)).put("night", Plan.nextNight(c)).put("results", new JSONObject(Plan.p(c).getString("results", "{}"))).put("sdk", Build.VERSION.SDK_INT).put("version", BuildConfig.VERSION_NAME)
+      return new JSONObject().put("kind", LockService.kind(c)).put("label", Plan.p(c).getString("label", "")).put("until", LockService.until(c)).put("since", LockService.since(c)).put("wake", Plan.nextWake(c)).put("night", Plan.nextNight(c)).put("results", new JSONObject(Plan.p(c).getString("results", "{}"))).put("sdk", Build.VERSION.SDK_INT).put("version", BuildConfig.VERSION_NAME)
         .put("can", new JSONObject().put("notif", Plan.notif(c)).put("exact", Plan.exact(c)).put("full", Plan.full(c)).put("usage", Plan.usage(c)).put("overlay", Plan.overlay(c))).toString(); } catch (JSONException e) { return "{}"; } }
-    @JavascriptInterface public void lock(String kind, int min) { if (LockService.active(Main.this)) return; long n = System.currentTimeMillis(); LockService.begin(Main.this, "homework", n, n + Math.max(1, Math.min(180, min)) * Plan.MIN); }
+    @JavascriptInterface public void lock(String kind, int min) { if (LockService.active(Main.this)) return; long n = System.currentTimeMillis(); LockService.begin(Main.this, kind.matches("focus|family") ? kind : "homework", n, n + Math.max(1, Math.min(180, min)) * Plan.MIN); }
     @JavascriptInterface public void unlock() { LockService.broken(Main.this); }
     @JavascriptInterface public void test() { Plan.ring(Main.this, Plan.TEST, System.currentTimeMillis() + 5000); }
     @JavascriptInterface public void ask(String what) { runOnUiThread(() -> { switch (what) {

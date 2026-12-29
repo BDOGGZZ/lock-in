@@ -40,7 +40,7 @@ public class LockService extends Service {
     if (scr == null) { scr = new BroadcastReceiver() { public void onReceive(Context c, Intent x) { awake = Intent.ACTION_SCREEN_ON.equals(x.getAction()); h.removeCallbacks(loop); h.post(loop); } }; IntentFilter q = new IntentFilter(Intent.ACTION_SCREEN_ON); q.addAction(Intent.ACTION_SCREEN_OFF); registerReceiver(scr, q); }
     awake = getSystemService(PowerManager.class).isInteractive(); h.removeCallbacks(loop); h.post(loop); return START_STICKY;
   }
-  String what() { switch (kind(this)) { case "morning": return "First hour of the day, no phone."; case "homework": return "Homework hour."; default: return "Read, write, then sleep."; } }
+  String what() { switch (kind(this)) { case "morning": return "First hour of the day, no phone."; case "homework": return "Homework time."; case "focus": return "Focus time. One thing at a time."; case "family": return "Family time."; case "extra": return Plan.p(this).getString("label", "Phone away") + "."; default: return "Read, write, then sleep."; } }
 
   void allowed() {
     ok.clear(); Collections.addAll(ok, getPackageName(), "android", "com.android.systemui", "com.android.settings", "com.android.phone", "com.android.server.telecom", "com.android.incallui", "com.samsung.android.incallui", "com.android.emergency", "com.google.android.apps.safetyhub", "com.sec.android.app.safetyassurance",
@@ -49,7 +49,7 @@ public class LockService extends Service {
     String sms = Telephony.Sms.getDefaultSmsPackage(this); if (sms != null) ok.add(sms);
     for (ResolveInfo r : getPackageManager().queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), PackageManager.MATCH_ALL)) ok.add(r.activityInfo.packageName);
     String ime = Settings.Secure.getString(getContentResolver(), Settings.Secure.DEFAULT_INPUT_METHOD); if (ime != null && ime.contains("/")) ok.add(ime.substring(0, ime.indexOf('/')));
-    if (kind(this).equals("homework")) ok.add("io.github.bdoggzz.study");
+    if (kind(this).matches("homework|focus")) ok.add("io.github.bdoggzz.study");
     JSONArray a = Plan.cfg(this).optJSONArray("allow"); if (a != null) for (int i = 0; i < a.length(); i++) ok.add(a.optString(i));
   }
   final Runnable loop = new Runnable() { public void run() {

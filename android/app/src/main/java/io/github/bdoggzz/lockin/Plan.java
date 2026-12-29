@@ -9,7 +9,7 @@ import java.time.*;
 
 /** Settings, times and permissions. Everything here stays on the phone. */
 final class Plan {
-  static final int WAKE = 1, NIGHT = 2, PREP = 3, AFTER = 4, TEST = 5;
+  static final int WAKE = 1, NIGHT = 2, PREP = 3, AFTER = 4, TEST = 5, EXTRA = 10;
   static final long MIN = 60_000L;
 
   private static boolean moved;
@@ -60,12 +60,20 @@ final class Plan {
 
   static void schedule(Context c) {
     AlarmManager m = c.getSystemService(AlarmManager.class);
-    for (int i = WAKE; i <= AFTER; i++) m.cancel(pi(c, i));
+    for (int i = WAKE; i <= AFTER; i++) m.cancel(pi(c, i)); for (int i = 0; i < 5; i++) m.cancel(pi(c, EXTRA + i));
     JSONObject o = cfg(c); long w = nextWake(c), now = System.currentTimeMillis();
-    if (w > 0) ring(c, WAKE, w);
+    if (w > 0) ring(c, WAKE, w); scheduleExtra(c, now);
     long n = nextNight(c); if (n > 0) { set(c, NIGHT, n); set(c, PREP, n - 30 * MIN); }
     if (on(o, "alarm", false)) { LocalDate d = LocalDate.now();
       for (int i = 0; i < 8; i++, d = d.plusDays(1)) { long t = at(d, time(o.optString("out"), "15:00")) + 15 * MIN; if (day(o.optString("school", "0111110"), d) && t > now) { set(c, AFTER, t); break; } } }
+  }
+
+  /** locks the person planned themselves, like family dinner */
+  static JSONObject extra(Context c, int i) { JSONArray a = cfg(c).optJSONArray("locks"); JSONObject o = a == null ? null : a.optJSONObject(i); return o == null || !o.optBoolean("on", true) ? null : o; }
+  static long length(JSONObject o) { return Math.max(5, Math.min(180, o.optInt("min", 45))) * MIN; }
+  static void scheduleExtra(Context c, long now) {
+    for (int i = 0; i < 5; i++) { JSONObject o = extra(c, i); if (o == null) continue; LocalDate d = LocalDate.now();
+      for (int k = 0; k < 8; k++, d = d.plusDays(1)) { long t = at(d, time(o.optString("at"), "18:00")); if (day(o.optString("days"), d) && t > now + 1000) { set(c, EXTRA + i, t); break; } } }
   }
 
   /** a finished or broken lock is written down so the plan can tick itself */
